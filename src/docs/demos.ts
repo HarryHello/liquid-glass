@@ -1,11 +1,12 @@
-import type { ComponentType } from 'react'
+import type { Component } from 'vue'
 
-// Live demos and their exact source. The code shown under a preview IS the demo file.
-const modules = import.meta.glob<{ default: ComponentType }>('./demos/*.tsx', { eager: true })
-const sources = import.meta.glob<string>('./demos/*.tsx', { eager: true, query: '?raw', import: 'default' })
+const modules = import.meta.glob<{ default: Component }>('./demos/*.vue', { eager: true })
+const rawModules = import.meta.glob<string>('./demos/*.vue', { eager: true, query: '?raw', import: 'default' })
 
-const id = (path: string) => path.slice('./demos/'.length, -'.tsx'.length)
+export const DEMOS: Record<string, Component> = Object.fromEntries(
+  Object.entries(modules).map(([path, mod]) => [path.replace(/^\.\/demos\/|\.vue$/g, ''), mod.default]),
+)
 
-export const DEMOS: Record<string, { Component: ComponentType; source: string }> = Object.fromEntries(
-  Object.keys(modules).map((p) => [id(p), { Component: modules[p].default, source: sources[p].trimEnd() }]),
+export const DEMO_SOURCES: Record<string, string> = Object.fromEntries(
+  Object.entries(rawModules).map(([path, code]) => [path.replace(/^\.\/demos\/|\.vue$/g, ''), code]),
 )

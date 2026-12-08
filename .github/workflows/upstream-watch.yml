@@ -1,0 +1,18 @@
+name: Upstream Liquid Glass Watch
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check verbatim core & upstream delta
+        run: node scripts/sync-upstream.mjs check
